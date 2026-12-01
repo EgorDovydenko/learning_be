@@ -44,7 +44,7 @@ export async function create(
 }
 
 export async function update(
-  task: Omit<TaskModel, "title" | "done"> &
+  task: Omit<TaskModel, "title" | "done" | "themes"> &
     Partial<Pick<TaskModel, "title" | "done">>,
   themesIds: string[],
 ): Promise<TaskModel | null> {
@@ -54,6 +54,14 @@ export async function update(
 
   const ids = [...new Set(themesIds ?? [])];
 
+  if (ids.length > 0) {
+    const existingIds = await themeModel.checkIds(ids);
+
+    if (existingIds.length !== ids.length) {
+      throw new AppError("not_found", "Theme not found");
+    }
+  }
+
   const editableTask = {
     id: task.id,
     title: task.title === undefined ? checkedTask.title : task.title,
@@ -61,7 +69,7 @@ export async function update(
     themes: checkedTask.themes,
   };
 
-  const updatedTask = await taskModel.update(editableTask);
+  const updatedTask = await taskModel.update(editableTask, ids);
 
   return updatedTask;
 }

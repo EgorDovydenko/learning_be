@@ -31,7 +31,6 @@ export async function updateTask(_req: Request, res: Response): Promise<void> {
     id: id,
     title: title,
     done: done,
-    themes: [], // hardcode
   };
 
   const task = await tasksService.update(editableTask, themesIds ?? []);

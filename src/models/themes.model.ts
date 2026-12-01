@@ -34,7 +34,6 @@ export async function checkIds(ids: string[]): Promise<string[]> {
     "SELECT id FROM themes WHERE id = ANY($1::uuid[])",
     [ids],
   );
-  console.log(rows);
 
   return rows ?? [];
 }
@@ -56,5 +55,17 @@ export async function update(theme: ThemeModel): Promise<ThemeModel | null> {
 }
 
 export async function remove(id: string): Promise<void> {
-  await pool.query("DELETE FROM themes WHERE id = $1", [id]);
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM themes WHERE id = $1", [id]);
+    await client.query("DELETE FROM task_themes WHERE theme_id = $1", [id]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
