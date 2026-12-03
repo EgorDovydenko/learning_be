@@ -60,7 +60,6 @@ export async function remove(id: string): Promise<void> {
   try {
     await client.query("BEGIN");
     await client.query("DELETE FROM themes WHERE id = $1", [id]);
-    await client.query("DELETE FROM task_themes WHERE theme_id = $1", [id]);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
