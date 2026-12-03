@@ -1,4 +1,5 @@
 import { pool } from "../db/db";
+import { ThemeModel } from "./themes.model";
 
 export interface TaskModel {
   id: string;
@@ -127,23 +128,22 @@ export async function create(
       [task.id, task.title, task.done],
     );
 
+    let themes: ThemeModel[] = [];
+
     if (themeIds.length > 0) {
       await client.query(
         `INSERT INTO task_themes (task_id, theme_id)
          SELECT $1, theme_id FROM unnest($2::uuid[]) AS themes(theme_id)`,
         [task.id, themeIds],
       );
-    }
 
-    const themes =
-      themeIds.length === 0
-        ? []
-        : (
-            await client.query<TaskModel["themes"][number]>(
-              `SELECT id, title FROM themes WHERE id = ANY($1::uuid[]) ORDER BY title`,
-              [themeIds],
-            )
-          ).rows;
+      themes = (
+        await client.query<TaskModel["themes"][number]>(
+          `SELECT id, title FROM themes WHERE id = ANY($1::uuid[]) ORDER BY title`,
+          [themeIds],
+        )
+      ).rows;
+    }
 
     await client.query("COMMIT");
 
@@ -175,27 +175,24 @@ export async function update(
       [task.id, task.title, task.done],
     );
 
-    if (themesIds.length > 0) {
-      await client.query("DELETE from task_themes WHERE task_id = $1", [
-        task.id,
-      ]);
+    await client.query("DELETE from task_themes WHERE task_id = $1", [task.id]);
 
+    let themes: ThemeModel[] = [];
+
+    if (themesIds.length > 0) {
       await client.query(
         `INSERT INTO task_themes (task_id, theme_id)
          SELECT $1, theme_id FROM unnest($2::uuid[]) AS themes(theme_id)`,
         [task.id, themesIds],
       );
-    }
 
-    const themes =
-      themesIds.length === 0
-        ? []
-        : (
-            await client.query<TaskModel["themes"][number]>(
-              `SELECT id, title FROM themes WHERE id = ANY($1::uuid[]) ORDER BY title`,
-              [themesIds],
-            )
-          ).rows;
+      themes = (
+        await client.query<TaskModel["themes"][number]>(
+          `SELECT id, title FROM themes WHERE id = ANY($1::uuid[]) ORDER BY title`,
+          [themesIds],
+        )
+      ).rows;
+    }
 
     await client.query("COMMIT");
 

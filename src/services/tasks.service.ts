@@ -23,7 +23,7 @@ export async function create(
   title: string,
   themesIds: string[],
 ): Promise<TaskModel> {
-  const ids = [...new Set(themesIds ?? [])];
+  const ids = [...new Set(themesIds)];
 
   if (ids.length > 0) {
     const existingIds = await themeModel.checkIds(ids);
@@ -52,7 +52,7 @@ export async function update(
 
   if (!checkedTask) throw new AppError("not_found", "Task not found");
 
-  const ids = [...new Set(themesIds ?? [])];
+  const ids = [...new Set(themesIds)];
 
   if (ids.length > 0) {
     const existingIds = await themeModel.checkIds(ids);
