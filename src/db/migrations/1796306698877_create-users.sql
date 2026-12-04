@@ -1,7 +1,7 @@
 -- Up Migration
 CREATE TABLE users (
     id uuid PRIMARY KEY,
-    email text NOT NULL,
+    email text NOT NULL UNIQUE,
     password_hash text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -22,5 +22,5 @@ CREATE INDEX refresh_tokens_user_id_idx ON refresh_tokens (user_id);
 
 -- Down Migration
 
-DROP TABLE users;
 DROP TABLE refresh_tokens;
+DROP TABLE users;

@@ -3,6 +3,7 @@ import { tasksRouter } from "./routes/tasks.route";
 import { themesRouter } from "./routes/themes.route";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware";
 import { errorMiddleware } from "./middlewares/error.middleware";
+import { usersRouter } from "./routes/users.route";
 
 export function createApp(): Express {
   const app = express();
@@ -16,6 +17,7 @@ export function createApp(): Express {
   });
   app.use("/tasks", tasksRouter);
   app.use("/themes", themesRouter);
+  app.use("/users", usersRouter);
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);

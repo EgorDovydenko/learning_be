@@ -11,6 +11,13 @@ export interface TaskModel {
   }[];
 }
 
+export interface TasksPaginatedModel {
+  items: TaskModel[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 type TaskRow = Omit<TaskModel, "themes">;
 
 async function findThemesByTaskIds(
@@ -40,13 +47,6 @@ async function findThemesByTaskIds(
   }
 
   return themesByTaskId;
-}
-
-export interface TasksPaginatedModel {
-  items: TaskModel[];
-  total: number;
-  page: number;
-  totalPages: number;
 }
 
 export async function findAll(

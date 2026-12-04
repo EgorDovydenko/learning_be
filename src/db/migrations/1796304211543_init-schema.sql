@@ -22,5 +22,5 @@ CREATE INDEX task_themes_theme_id_idx ON task_themes (theme_id);
 -- Down Migration
 
 DROP TABLE task_themes;
-DROP TABLE themes;
 DROP TABLE tasks;
+DROP TABLE themes;
